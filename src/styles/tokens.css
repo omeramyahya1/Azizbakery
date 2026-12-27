@@ -1,0 +1,75 @@
+/* Shared design tokens for the public menu and the admin editor. */
+:root {
+  /* Brand: logo ink + wheat gold */
+  --gold: #ebcb28;
+  --bg-light: #fbf6ea;
+  --bg-dark: #15120e;
+  --surface-light: #fffdf7;
+  --surface-dark: #201b15;
+  --ink-light: #1a1610;
+  --ink-dark: #f6efe0;
+  --muted-light: #75695a;
+  --muted-dark: #b3a791;
+  --line-light: #e9dfc9;
+  --line-dark: #3a3228;
+  --accent-ink-light: #8a6400; /* gold dark enough for text on cream */
+  --accent-ink-dark: #f2d24f;
+  --tag-bg-light: #f6ecc8;
+  --tag-bg-dark: #3a3219;
+  --danger-light: #b3261e;
+  --danger-dark: #ff8a80;
+
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --line: var(--line-light);
+  --accent-ink: var(--accent-ink-light);
+  --tag-bg: var(--tag-bg-light);
+  --danger: var(--danger-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --line: var(--line-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --tag-bg: var(--tag-bg-dark);
+    --danger: var(--danger-dark);
+  }
+
+  --radius: 18px;
+  --font: 'Readex Pro', system-ui, 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+
+  color-scheme: light dark;
+  accent-color: var(--gold);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 8px; }

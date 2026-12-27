@@ -1,0 +1,509 @@
+---
+import menu from '../data/menu.default.json';
+import { ui } from '../data/ui';
+import '../styles/tokens.css';
+// `?inline` embeds the logos as data URIs so the page needs no extra image requests.
+import logo from '../assets/logo.webp?inline';
+import logoDark from '../assets/logo-dark.webp?inline';
+
+// The menu is rendered in the browser from #menu-data. The build bakes in the default
+// menu; on the server, index.php replaces it with the live menu on every request.
+const menuJson = JSON.stringify(menu).replace(/</g, '\\u003c');
+---
+
+{/* Both languages are rendered; CSS shows the active one based on <html lang>. */}
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FBF6EA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15120E" media="(prefers-color-scheme: dark)" />
+    <title>عزيز بيكري | Aziz Bakery — Menu</title>
+    <meta name="description" content="قائمة عزيز بيكري — بيتزا، فطائر، بسكويت وحلويات. Aziz Bakery menu — pizza, pies, biscuits & sweets." />
+    <link rel="icon" href={logo} />
+
+    <script is:inline>
+      // Pick the language before first paint: ?lang= → saved choice → Arabic.
+      (function () {
+        var q = new URLSearchParams(location.search).get('lang');
+        var saved = null;
+        try { saved = localStorage.getItem('aziz-lang'); } catch (e) {}
+        var lang = q === 'en' || q === 'ar' ? q : saved === 'en' ? 'en' : 'ar';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+    />
+  </head>
+
+  <body>
+    <button class="lang-toggle" type="button" id="lang-toggle">
+      <span class="ar" lang="en">English</span>
+      <span class="en" lang="ar">عربي</span>
+    </button>
+
+    <header class="hero">
+      <picture>
+        <source srcset={logoDark} media="(prefers-color-scheme: dark)" />
+        <img class="logo" src={logo} alt="عزيز بيكري — Aziz Bakery" width="496" height="337" />
+      </picture>
+      <h1 class="visually-hidden"><span class="ar">{ui.name.ar}</span><span class="en">{ui.name.en}</span></h1>
+      <p class="tagline" id="tagline"></p>
+    </header>
+
+    <nav class="cats" aria-label={ui.menuLabel.ar} data-label-en={ui.menuLabel.en} data-label-ar={ui.menuLabel.ar}>
+      <ul class="cats__list" id="cats"></ul>
+    </nav>
+
+    <main id="menu"></main>
+
+    <footer class="contact">
+      <p class="contact__label">
+        <span class="ar">{ui.orderLabel.ar}</span><span class="en" lang="en">{ui.orderLabel.en}</span>
+      </p>
+      <a class="contact__phone js-tel" id="phone" dir="ltr"></a>
+      <p class="contact__note" id="footer-note"></p>
+      <p class="contact__brand">© {ui.name.en} · {ui.name.ar}</p>
+    </footer>
+
+    <a class="fab js-tel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg>
+      <span class="ar">{ui.callLabel.ar}</span><span class="en" lang="en">{ui.callLabel.en}</span>
+    </a>
+
+    <script type="application/json" id="menu-data" set:html={menuJson} />
+    <script type="application/json" id="ui-data" set:html={JSON.stringify({ featured: ui.featuredLabel })} />
+
+    {/* Wheat ear, echoing the logo */}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="wheat" viewBox="0 0 24 48">
+        <path fill="currentColor" d="M11 8c0-3 1-6 1-6s1 3 1 6zM12 9c-3-1-5-4-5-7 3 1 5 4 5 7zm0 0c3-1 5-4 5-7-3 1-5 4-5 7zM12 17c-3-1-5-4-5-7 3 1 5 4 5 7zm0 0c3-1 5-4 5-7-3 1-5 4-5 7zM12 25c-3-1-5-4-5-7 3 1 5 4 5 7zm0 0c3-1 5-4 5-7-3 1-5 4-5 7zM12 33c-3-1-5-4-5-7 3 1 5 4 5 7zm0 0c3-1 5-4 5-7-3 1-5 4-5 7zM11.3 33h1.4v14h-1.4z" />
+      </symbol>
+    </svg>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var nav = document.querySelector('.cats');
+        var list = document.getElementById('cats');
+
+        // ---- Render the menu from #menu-data (text only via textContent, never innerHTML) ----
+        var data = JSON.parse(document.getElementById('menu-data').textContent);
+        var featuredLabel = JSON.parse(document.getElementById('ui-data').textContent).featured;
+        var SVG = 'http://www.w3.org/2000/svg';
+
+        function el(tag, cls) {
+          var n = document.createElement(tag);
+          if (cls) n.className = cls;
+          return n;
+        }
+        // Appends <span class="ar">…</span><span class="en" lang="en">…</span>; English falls back to Arabic.
+        function bi(parent, t) {
+          var ar = el('span', 'ar');
+          ar.textContent = (t && t.ar) || '';
+          var en = el('span', 'en');
+          en.lang = 'en';
+          en.textContent = (t && (t.en || t.ar)) || '';
+          parent.append(ar, en);
+          return parent;
+        }
+        function hasText(t) { return !!(t && (t.ar || t.en)); }
+        function wheat(flip) {
+          var s = document.createElementNS(SVG, 'svg');
+          s.setAttribute('class', flip ? 'wheat wheat--flip' : 'wheat');
+          s.setAttribute('viewBox', '0 0 24 48');
+          s.setAttribute('aria-hidden', 'true');
+          var u = document.createElementNS(SVG, 'use');
+          u.setAttribute('href', '#wheat');
+          s.appendChild(u);
+          return s;
+        }
+
+        var site = data.site || {};
+        bi(document.getElementById('tagline'), site.tagline);
+        bi(document.getElementById('footer-note'), site.footerNote);
+        var phone = String(site.phone || '').replace(/[^0-9+]/g, '');
+        document.getElementById('phone').textContent = phone;
+        document.querySelectorAll('.js-tel').forEach(function (a) {
+          if (phone) a.href = 'tel:' + phone; else a.hidden = true;
+        });
+
+        var main = document.getElementById('menu');
+        (data.sections || []).forEach(function (s) {
+          var items = (s.items || []).filter(function (it) { return !it.hidden; });
+          if (!items.length) return;
+          var id = 'sec-' + s.id;
+
+          var chip = el('a');
+          chip.href = '#' + id;
+          var li = el('li');
+          li.appendChild(bi(chip, s.title));
+          list.appendChild(li);
+
+          var section = el('section');
+          section.id = id;
+          section.tabIndex = -1;
+          section.setAttribute('aria-labelledby', id + '-h');
+          var h = el('h2', 'sec-title');
+          h.id = id + '-h';
+          h.appendChild(wheat(false));
+          bi(h, s.title);
+          h.appendChild(wheat(true));
+          var ul = el('ul', 'items');
+
+          items.forEach(function (it) {
+            var row = el('li', it.featured ? 'item item--featured' : 'item');
+            var name = el('div', 'item__name');
+            if (it.featured) name.appendChild(bi(el('span', 'badge'), featuredLabel));
+            bi(name, it.name);
+            if (hasText(it.tag)) name.appendChild(bi(el('span', 'tag'), it.tag));
+            var dots = el('span', 'item__dots');
+            dots.setAttribute('aria-hidden', 'true');
+            var price = el('span', 'item__price');
+            price.dir = 'ltr';
+            price.textContent = Number(it.price || 0).toLocaleString('en-US');
+            row.append(name, dots, price);
+            ul.appendChild(row);
+          });
+
+          section.append(h, ul);
+          main.appendChild(section);
+        });
+
+        var links = Array.prototype.slice.call(list.querySelectorAll('a'));
+
+        // ---- Language toggle ----
+        function applyLabels() {
+          nav.setAttribute('aria-label', nav.dataset['label' + (root.lang === 'en' ? 'En' : 'Ar')]);
+        }
+        applyLabels();
+        document.getElementById('lang-toggle').addEventListener('click', function () {
+          var lang = root.lang === 'ar' ? 'en' : 'ar';
+          root.lang = lang;
+          root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          try { localStorage.setItem('aziz-lang', lang); } catch (e) {}
+          var url = new URL(location.href);
+          url.searchParams.delete('lang');
+          history.replaceState(null, '', url);
+          applyLabels();
+          markActive(current, true);
+        });
+
+        // ---- Scrollspy: highlight the visible section and keep its chip in view ----
+        var current = null;
+        function markActive(id, instant) {
+          current = id;
+          links.forEach(function (a) {
+            var on = a.getAttribute('href') === '#' + id;
+            a.classList.toggle('is-current', on);
+            if (on) {
+              a.setAttribute('aria-current', 'true');
+              var li = a.parentElement;
+              var left = li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2;
+              list.scrollTo({ left: left, behavior: instant ? 'auto' : 'smooth' });
+            } else {
+              a.removeAttribute('aria-current');
+            }
+          });
+        }
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting && e.target.id !== current) markActive(e.target.id);
+          });
+        }, { rootMargin: '-35% 0px -60% 0px' });
+        document.querySelectorAll('main section').forEach(function (s) { observer.observe(s); });
+
+        // ---- Edge fades on the chip row (fallback when scroll-driven animations are missing) ----
+        var first = list.firstElementChild, last = list.lastElementChild;
+        if (first && !CSS.supports('animation-timeline', 'scroll()')) {
+          var edges = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              list.classList.toggle(e.target === first ? 'more-start' : 'more-end', e.intersectionRatio < 1);
+            });
+          }, { root: list, threshold: 1, rootMargin: '1px' });
+          edges.observe(first);
+          edges.observe(last);
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { scroll-behavior: auto; }
+  }
+
+  /* Show only the active language */
+  html[lang='ar'] .en,
+  html[lang='en'] .ar {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- Language toggle ---------- */
+  .lang-toggle {
+    position: absolute;
+    inset-block-start: max(1rem, env(safe-area-inset-top));
+    inset-inline-end: 1rem;
+    z-index: 5;
+    font: 500 0.875rem/1 var(--font);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .lang-toggle:hover { border-color: var(--gold); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    text-align: center;
+    padding: 3.5rem 1.5rem 1.75rem;
+    background:
+      radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 70%);
+  }
+  .logo {
+    display: block;
+    width: min(200px, 55vw);
+    height: auto;
+    margin-inline: auto;
+  }
+  .tagline {
+    margin: 1.25rem auto 0;
+    max-width: 30ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+    text-wrap: balance;
+  }
+
+  /* ---------- Category chips ---------- */
+  .cats {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-block-end: 1px solid var(--line);
+  }
+
+  @property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+  .cats__list {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    max-width: 40rem;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 2rem;
+
+    /* Fade the edges only where there is more to scroll */
+    --fade-size: 2rem;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    transition: --fade-start 0.2s, --fade-end 0.2s;
+
+    &:dir(rtl) {
+      --fade-dir: left;
+      --fade-start-pos: 100%;
+      --fade-end-pos: 0;
+    }
+    &.more-start { --fade-start: var(--fade-size); }
+    &.more-end { --fade-end: var(--fade-size); }
+  }
+  .cats__list::-webkit-scrollbar { display: none; }
+
+  @keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+  @keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+
+  .cats a {
+    display: block;
+    white-space: nowrap;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .cats a.is-current {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  /* ---------- Sections ---------- */
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0.5rem 1rem 0;
+  }
+  section { padding-block: 1.75rem 0.5rem; outline: none; }
+
+  .sec-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .wheat {
+    width: 0.85rem;
+    height: 1.7rem;
+    color: var(--gold);
+    transform: rotate(-35deg);
+    flex: none;
+  }
+  .wheat--flip { transform: rotate(35deg) scaleX(-1); }
+
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgb(60 40 0 / 0.04), 0 8px 24px -16px rgb(60 40 0 / 0.18);
+  }
+
+  .item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.85rem;
+  }
+  .item + .item { border-block-start: 1px solid var(--line); }
+
+  .item__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    font-weight: 500;
+    min-width: 0;
+  }
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--accent-ink);
+    background: var(--tag-bg);
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .item__dots {
+    flex: 1 1 1rem;
+    min-width: 1rem;
+    border-block-end: 2px dotted var(--line);
+    transform: translateY(-0.3em);
+  }
+  .item__price {
+    flex: none;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .item--featured {
+    margin-inline: -1.1rem;
+    padding-inline: 1.1rem;
+    background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+    border-radius: calc(var(--radius) - 1px);
+    font-size: 1.05rem;
+  }
+  .item--featured:first-child { margin-block-start: -0.25rem; padding-block-start: 1.1rem; }
+  .item--featured + .item { border-block-start-color: transparent; }
+  .item--featured { align-items: last baseline; }
+  .item--featured .item__name { font-weight: 700; }
+  .item--featured .item__price { font-weight: 700; }
+  .badge {
+    flex-basis: 100%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  html[lang='ar'] .badge { letter-spacing: 0; }
+
+  /* ---------- Contact ---------- */
+  .contact {
+    max-width: 40rem;
+    margin: 2rem auto 0;
+    padding: 2rem 1rem 1rem;
+    text-align: center;
+  }
+  .contact__label { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .contact__phone {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--gold) 55%, transparent) 62%);
+    padding-inline: 0.25rem;
+  }
+  .contact__note { margin: 1rem 0 0; color: var(--muted); }
+  .contact__brand { margin: 2rem 0 0; font-size: 0.75rem; color: var(--muted); opacity: 0.8; }
+
+  /* ---------- Floating call button ---------- */
+  .fab {
+    position: fixed;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    inset-inline-end: 1rem;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.25rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #1a1610;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 24px -8px rgb(120 90 0 / 0.55);
+  }
+  .fab svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  .fab:active { transform: scale(0.97); }
+</style>
