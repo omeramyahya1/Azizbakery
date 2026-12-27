@@ -1,0 +1,489 @@
+{
+  "site": {
+    "phone": "0100012600",
+    "tagline": {
+      "ar": "جودة .. طعم لذيذ .. وأسعار مناسبة",
+      "en": "Quality · Great taste · Fair prices"
+    },
+    "footerNote": {
+      "ar": "طعم مميز ... وجودة عالية",
+      "en": "Distinctive taste, high quality"
+    }
+  },
+  "sections": [
+    {
+      "id": "pizza",
+      "title": {
+        "ar": "البيتزا",
+        "en": "Pizza"
+      },
+      "items": [
+        {
+          "name": {
+            "ar": "بيتزا كبيرة",
+            "en": "Large Pizza"
+          },
+          "tag": {
+            "ar": "فراخ",
+            "en": "Chicken"
+          },
+          "price": 59000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا كبيرة",
+            "en": "Large Pizza"
+          },
+          "tag": {
+            "ar": "لحمة",
+            "en": "Meat"
+          },
+          "price": 59000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا كبيرة",
+            "en": "Large Pizza"
+          },
+          "tag": {
+            "ar": "هوت دوق",
+            "en": "Hot Dog"
+          },
+          "price": 59000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا مشكلة",
+            "en": "Mixed Pizza"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 44000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا وسط",
+            "en": "Medium Pizza"
+          },
+          "tag": {
+            "ar": "فراخ",
+            "en": "Chicken"
+          },
+          "price": 44000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا وسط",
+            "en": "Medium Pizza"
+          },
+          "tag": {
+            "ar": "لحمة",
+            "en": "Meat"
+          },
+          "price": 44000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا وسط",
+            "en": "Medium Pizza"
+          },
+          "tag": {
+            "ar": "هوت دوق",
+            "en": "Hot Dog"
+          },
+          "price": 44000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا صغيرة",
+            "en": "Small Pizza"
+          },
+          "tag": {
+            "ar": "فراخ",
+            "en": "Chicken"
+          },
+          "price": 44000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا صغيرة",
+            "en": "Small Pizza"
+          },
+          "tag": {
+            "ar": "لحمة",
+            "en": "Meat"
+          },
+          "price": 33000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا صغيرة",
+            "en": "Small Pizza"
+          },
+          "tag": {
+            "ar": "هوت دوق",
+            "en": "Hot Dog"
+          },
+          "price": 33000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بيتزا صغيرة",
+            "en": "Small Pizza"
+          },
+          "tag": {
+            "ar": "مشكلة",
+            "en": "Mixed"
+          },
+          "price": 33000,
+          "featured": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "shami",
+      "title": {
+        "ar": "الفطائر الشامية",
+        "en": "Shami Pies"
+      },
+      "items": [
+        {
+          "name": {
+            "ar": "فطيرة عادية",
+            "en": "Plain Pie"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 15000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "فطيرة هوت دوق جبنة",
+            "en": "Hot Dog & Cheese Pie"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 25000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "فطيرة فراخ جبنة",
+            "en": "Chicken & Cheese Pie"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 25000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "فطيرة لحمة جبنة",
+            "en": "Meat & Cheese Pie"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 25000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "فطيرة مشكلة جبنة",
+            "en": "Mixed & Cheese Pie"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 25000,
+          "featured": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "mini",
+      "title": {
+        "ar": "فطائر ميني",
+        "en": "Mini Pastries"
+      },
+      "items": [
+        {
+          "name": {
+            "ar": "بوكس لافسكيري",
+            "en": "Lafiskiri Box"
+          },
+          "tag": {
+            "ar": "10 قطع",
+            "en": "10 pcs"
+          },
+          "price": 16000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بوكس كرواسون",
+            "en": "Croissant Box"
+          },
+          "tag": {
+            "ar": "10 قطع",
+            "en": "10 pcs"
+          },
+          "price": 16000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بوكس بيتزا",
+            "en": "Mini Pizza Box"
+          },
+          "tag": {
+            "ar": "8 قطع",
+            "en": "8 pcs"
+          },
+          "price": 16000,
+          "featured": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "biscuits",
+      "title": {
+        "ar": "البسكويت والكعك",
+        "en": "Biscuits & Ka’ak"
+      },
+      "items": [
+        {
+          "name": {
+            "ar": "جردل بسكويت كبير",
+            "en": "Large Biscuit Bucket"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 120000,
+          "featured": true,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بسكويت تشادر",
+            "en": "Cheddar Biscuits"
+          },
+          "tag": {
+            "ar": "طبق 500 جرام",
+            "en": "500 g tray"
+          },
+          "price": 11000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بسكويت مبروم",
+            "en": "Mabroum Biscuits"
+          },
+          "tag": {
+            "ar": "طبق 500 جرام",
+            "en": "500 g tray"
+          },
+          "price": 12000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بسكويت بنسون فاخر",
+            "en": "Premium Benson Biscuits"
+          },
+          "tag": {
+            "ar": "500 جرام",
+            "en": "500 g"
+          },
+          "price": 18000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "فرفوش",
+            "en": "Farfoush"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 11000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "فرفوش دايت",
+            "en": "Diet Farfoush"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 11000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "بتي فور",
+            "en": "Petit Four"
+          },
+          "tag": {
+            "ar": "1 كيلو",
+            "en": "1 kg"
+          },
+          "price": 65000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "كعك",
+            "en": "Ka’ak"
+          },
+          "tag": {
+            "ar": "1 كيلو",
+            "en": "1 kg"
+          },
+          "price": 65000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "كرتونة بسكويت",
+            "en": "Biscuit Carton"
+          },
+          "tag": {
+            "ar": "5 كيلو",
+            "en": "5 kg"
+          },
+          "price": 110000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "جردل بسكويت",
+            "en": "Biscuit Bucket"
+          },
+          "tag": {
+            "ar": "5 كيلو",
+            "en": "5 kg"
+          },
+          "price": 290000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "جردل كعك",
+            "en": "Ka’ak Bucket"
+          },
+          "tag": {
+            "ar": "5 كيلو",
+            "en": "5 kg"
+          },
+          "price": 290000,
+          "featured": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "id": "sweets",
+      "title": {
+        "ar": "الحلويات",
+        "en": "Sweets"
+      },
+      "items": [
+        {
+          "name": {
+            "ar": "بسبوسة",
+            "en": "Basbousa"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 26000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "رواني",
+            "en": "Revani"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 26000,
+          "featured": false,
+          "hidden": false
+        },
+        {
+          "name": {
+            "ar": "كنافة بالقشطة",
+            "en": "Kunafa with Cream"
+          },
+          "tag": {
+            "ar": "",
+            "en": ""
+          },
+          "price": 32000,
+          "featured": false,
+          "hidden": false
+        }
+      ]
+    }
+  ]
+}

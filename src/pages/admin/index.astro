@@ -1,0 +1,732 @@
+---
+import '../../styles/tokens.css';
+import logo from '../../assets/logo.webp?inline';
+import logoDark from '../../assets/logo-dark.webp?inline';
+---
+
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>تعديل القائمة | عزيز بيكري</title>
+    <link rel="icon" href={logo} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" />
+  </head>
+
+  <body>
+    <header class="top">
+      <picture>
+        <source srcset={logoDark} media="(prefers-color-scheme: dark)" />
+        <img src={logo} alt="" width="496" height="337" />
+      </picture>
+      <h1>تعديل القائمة</h1>
+      <a class="top__view" href="../" target="_blank" rel="noopener">عرض القائمة ↗</a>
+    </header>
+
+    <!-- Loading -->
+    <p class="loading" id="loading">جارٍ التحميل…</p>
+
+    <!-- Login -->
+    <form class="card login" id="login" hidden>
+      <h2>تسجيل الدخول</h2>
+      <p class="hint" id="login-hint" hidden></p>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <p class="error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">دخول</button>
+    </form>
+
+    <!-- Editor -->
+    <main class="editor" id="editor" hidden>
+      <section class="card">
+        <h2>معلومات عامة</h2>
+        <div class="grid">
+          <label class="field field--full">
+            <span>رقم الهاتف للطلب</span>
+            <input data-site="phone" inputmode="tel" dir="ltr" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>العبارة الترحيبية (عربي)</span>
+            <input data-site="tagline.ar" />
+          </label>
+          <label class="field">
+            <span>العبارة الترحيبية (English)</span>
+            <input data-site="tagline.en" dir="ltr" lang="en" />
+          </label>
+          <label class="field">
+            <span>عبارة أسفل الصفحة (عربي)</span>
+            <input data-site="footerNote.ar" />
+          </label>
+          <label class="field">
+            <span>عبارة أسفل الصفحة (English)</span>
+            <input data-site="footerNote.en" dir="ltr" lang="en" />
+          </label>
+        </div>
+      </section>
+
+      <div class="sections-head">
+        <h2>الأقسام والأصناف</h2>
+        <p class="hint">اضغط على القسم لفتحه وتعديل أصنافه.</p>
+      </div>
+      <div id="sections"></div>
+      <button class="btn btn--dashed btn--block" type="button" id="add-section">+ إضافة قسم جديد</button>
+
+      <section class="card account">
+        <h2>الحساب</h2>
+        <form id="password-form" class="grid">
+          <label class="field">
+            <span>كلمة المرور الحالية</span>
+            <input type="password" name="current" autocomplete="current-password" required />
+          </label>
+          <label class="field">
+            <span>كلمة المرور الجديدة (8 أحرف على الأقل)</span>
+            <input type="password" name="next" autocomplete="new-password" minlength="8" required />
+          </label>
+          <p class="error field--full" id="password-msg" role="status" hidden></p>
+          <div class="field--full row">
+            <button class="btn" type="submit">تغيير كلمة المرور</button>
+            <button class="btn btn--ghost" type="button" id="logout">تسجيل الخروج</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Save bar -->
+    <div class="savebar" id="savebar" hidden>
+      <p class="savebar__status" id="status" role="status" aria-live="polite">لا توجد تغييرات</p>
+      <button class="btn btn--primary" type="button" id="save" disabled>حفظ التغييرات</button>
+    </div>
+
+    <template id="tpl-section">
+      <section class="card sec">
+        <div class="sec__head">
+          <button class="sec__toggle" type="button" aria-expanded="false">
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+            <span class="sec__title"></span>
+            <span class="sec__count"></span>
+          </button>
+          <div class="tools">
+            <button class="icon" type="button" data-act="up" aria-label="تحريك القسم للأعلى"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
+            <button class="icon" type="button" data-act="down" aria-label="تحريك القسم للأسفل"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7" /></svg></button>
+            <button class="icon icon--danger" type="button" data-act="delete" aria-label="حذف القسم"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
+          </div>
+        </div>
+        <div class="sec__body" hidden>
+          <div class="grid">
+            <label class="field">
+              <span>اسم القسم (عربي) *</span>
+              <input data-f="title.ar" required />
+            </label>
+            <label class="field">
+              <span>اسم القسم (English)</span>
+              <input data-f="title.en" dir="ltr" lang="en" />
+            </label>
+          </div>
+          <ol class="items"></ol>
+          <button class="btn btn--dashed btn--block" type="button" data-act="add-item">+ إضافة صنف</button>
+        </div>
+      </section>
+    </template>
+
+    <template id="tpl-item">
+      <li class="it">
+        <div class="it__main">
+          <label class="field">
+            <span>اسم الصنف (عربي) *</span>
+            <input data-f="name.ar" required />
+          </label>
+          <label class="field it__price">
+            <span>السعر *</span>
+            <input data-f="price" inputmode="numeric" dir="ltr" autocomplete="off" required />
+          </label>
+          <label class="field it__en">
+            <span>اسم الصنف (English)</span>
+            <input data-f="name.en" dir="ltr" lang="en" />
+          </label>
+        </div>
+        <details class="it__more">
+          <summary>وصف قصير (اختياري) — مثل الحجم أو الوزن</summary>
+          <div class="grid">
+            <label class="field">
+              <span>الوصف (عربي)</span>
+              <input data-f="tag.ar" placeholder="مثلاً: 1 كيلو" />
+            </label>
+            <label class="field">
+              <span>الوصف (English)</span>
+              <input data-f="tag.en" dir="ltr" lang="en" placeholder="e.g. 1 kg" />
+            </label>
+          </div>
+        </details>
+        <div class="it__foot">
+          <label class="check"><input type="checkbox" data-f="featured" /> <span>مميز</span></label>
+          <label class="check"><input type="checkbox" data-f="hidden" /> <span>إخفاء (غير متوفر)</span></label>
+          <div class="tools">
+            <button class="icon" type="button" data-act="up" aria-label="تحريك الصنف للأعلى"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
+            <button class="icon" type="button" data-act="down" aria-label="تحريك الصنف للأسفل"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7" /></svg></button>
+            <button class="icon icon--danger" type="button" data-act="delete" aria-label="حذف الصنف"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
+          </div>
+        </div>
+      </li>
+    </template>
+
+    <script is:inline>
+      (function () {
+        var API = 'api.php';
+        var csrf = '';
+        var menu = null;
+        var dirty = false;
+        var saving = false;
+        var openSections = new WeakSet();
+
+        var $ = function (id) { return document.getElementById(id); };
+        var loginForm = $('login'), editor = $('editor'), savebar = $('savebar');
+        var sectionsEl = $('sections'), statusEl = $('status'), saveBtn = $('save');
+
+        var MESSAGES = {
+          wrong_password: 'كلمة المرور غير صحيحة.',
+          locked: 'محاولات كثيرة خاطئة. حاول مرة أخرى بعد {wait} دقائق.',
+          weak_password: 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.',
+          invalid: 'بعض البيانات ناقصة أو غير صحيحة. راجع الحقول المظللة.',
+          no_password: 'لم يتم إعداد كلمة المرور على الخادم.',
+          server: 'حدث خطأ في الخادم. حاول مرة أخرى.',
+          network: 'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.',
+        };
+        function message(err) {
+          return (MESSAGES[err.error] || MESSAGES.server).replace('{wait}', err.wait || 10);
+        }
+
+        // ---------- API ----------
+        function api(action, body) {
+          var opts = { method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', headers: {} };
+          if (body !== undefined) {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.headers['X-CSRF-Token'] = csrf;
+            opts.body = JSON.stringify(body);
+          }
+          return fetch(API + '?action=' + action, opts).then(
+            function (res) {
+              return res.json().catch(function () { return { error: 'server' }; }).then(function (data) {
+                if (!res.ok) { data.status = res.status; throw data; }
+                return data;
+              });
+            },
+            function () { throw { error: 'network' }; }
+          );
+        }
+
+        // ---------- Helpers ----------
+        function toAscii(s) {
+          return String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x0660; })
+                          .replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x06f0; });
+        }
+        function parsePrice(s) {
+          var digits = toAscii(s).replace(/\D/g, '');
+          return digits === '' ? null : Math.min(parseInt(digits.slice(0, 10), 10), 1e9);
+        }
+        function fmtPrice(n) { return n === null || n === undefined || n === '' ? '' : Number(n).toLocaleString('en-US'); }
+        function get(obj, path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
+        function set(obj, path, value) {
+          var keys = path.split('.'), last = keys.pop();
+          var target = keys.reduce(function (o, k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; return o[k]; }, obj);
+          target[last] = value;
+        }
+        function pair() { return { ar: '', en: '' }; }
+        function newId() { return 's-' + Math.random().toString(16).slice(2, 8); }
+        function move(arr, i, d) {
+          var j = i + d;
+          if (j < 0 || j >= arr.length) return false;
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+          return true;
+        }
+
+        // ---------- State / status ----------
+        function setDirty(v) {
+          dirty = v;
+          saveBtn.disabled = !v || saving;
+          savebar.classList.toggle('is-dirty', v);
+          statusEl.textContent = v ? 'لديك تغييرات غير محفوظة' : 'لا توجد تغييرات';
+        }
+        window.addEventListener('beforeunload', function (e) {
+          if (dirty) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        function show(view) {
+          $('loading').hidden = true;
+          loginForm.hidden = view !== 'login';
+          editor.hidden = view !== 'editor';
+          savebar.hidden = view !== 'editor';
+        }
+
+        // ---------- Rendering ----------
+        function fillSite() {
+          document.querySelectorAll('[data-site]').forEach(function (input) {
+            input.value = get(menu.site, input.dataset.site) || '';
+          });
+        }
+
+        function bindField(input, obj) {
+          var f = input.dataset.f;
+          if (input.type === 'checkbox') {
+            input.checked = !!obj[f];
+            input.addEventListener('change', function () {
+              obj[f] = input.checked;
+              setDirty(true);
+              var li = input.closest('.it');
+              if (li && f === 'hidden') li.classList.toggle('is-hidden', input.checked);
+            });
+            return;
+          }
+          if (f === 'price') {
+            input.value = fmtPrice(obj.price);
+            input.addEventListener('input', function () { obj.price = parsePrice(input.value); setDirty(true); input.removeAttribute('aria-invalid'); });
+            input.addEventListener('blur', function () { input.value = fmtPrice(obj.price); });
+            return;
+          }
+          input.value = get(obj, f) || '';
+          input.addEventListener('input', function () {
+            set(obj, f, input.value);
+            setDirty(true);
+            input.removeAttribute('aria-invalid');
+          });
+        }
+
+        function renderSections(focusSelector) {
+          sectionsEl.textContent = '';
+          menu.sections.forEach(function (s, si) {
+            var node = $('tpl-section').content.firstElementChild.cloneNode(true);
+            var toggle = node.querySelector('.sec__toggle');
+            var body = node.querySelector('.sec__body');
+            var isOpen = openSections.has(s);
+            body.hidden = !isOpen;
+            toggle.setAttribute('aria-expanded', String(isOpen));
+            node.dataset.index = si;
+
+            function updateHead() {
+              node.querySelector('.sec__title').textContent = (s.title && s.title.ar) || 'قسم بدون اسم';
+              var hiddenCount = s.items.filter(function (it) { return it.hidden; }).length;
+              node.querySelector('.sec__count').textContent =
+                s.items.length + ' صنف' + (hiddenCount ? ' · ' + hiddenCount + ' مخفي' : '');
+            }
+            updateHead();
+
+            toggle.addEventListener('click', function () {
+              var open = body.hidden;
+              body.hidden = !open;
+              toggle.setAttribute('aria-expanded', String(open));
+              if (open) openSections.add(s); else openSections.delete(s);
+            });
+
+            node.querySelectorAll('.sec__body > .grid [data-f]').forEach(function (input) {
+              bindField(input, s);
+              input.addEventListener('input', updateHead);
+            });
+
+            node.querySelector('.sec__head [data-act="up"]').addEventListener('click', function () {
+              if (move(menu.sections, si, -1)) { setDirty(true); renderSections(); }
+            });
+            node.querySelector('.sec__head [data-act="down"]').addEventListener('click', function () {
+              if (move(menu.sections, si, 1)) { setDirty(true); renderSections(); }
+            });
+            node.querySelector('.sec__head [data-act="delete"]').addEventListener('click', function () {
+              var name = (s.title && s.title.ar) || 'هذا القسم';
+              if (confirm('حذف قسم «' + name + '» وكل أصنافه (' + s.items.length + ')؟')) {
+                menu.sections.splice(si, 1);
+                setDirty(true);
+                renderSections();
+              }
+            });
+
+            var list = node.querySelector('.items');
+            s.items.forEach(function (it, ii) {
+              var li = $('tpl-item').content.firstElementChild.cloneNode(true);
+              li.classList.toggle('is-hidden', !!it.hidden);
+              li.dataset.index = ii;
+              li.querySelectorAll('[data-f]').forEach(function (input) {
+                bindField(input, it);
+                if (input.dataset.f === 'hidden') input.addEventListener('change', updateHead);
+              });
+              // Keep the optional description collapsed; show its current value in the summary.
+              var summary = li.querySelector('summary');
+              var updateSummary = function () {
+                var t = it.tag && (it.tag.ar || it.tag.en);
+                summary.textContent = t ? 'الوصف: ' + t : 'وصف قصير (اختياري) — مثل الحجم أو الوزن';
+              };
+              updateSummary();
+              li.querySelectorAll('[data-f^="tag."]').forEach(function (input) { input.addEventListener('input', updateSummary); });
+              li.querySelector('[data-act="up"]').addEventListener('click', function () {
+                if (move(s.items, ii, -1)) { setDirty(true); renderSections(); }
+              });
+              li.querySelector('[data-act="down"]').addEventListener('click', function () {
+                if (move(s.items, ii, 1)) { setDirty(true); renderSections(); }
+              });
+              li.querySelector('[data-act="delete"]').addEventListener('click', function () {
+                var name = (it.name && it.name.ar) || 'هذا الصنف';
+                if (confirm('حذف «' + name + '»؟')) {
+                  s.items.splice(ii, 1);
+                  setDirty(true);
+                  renderSections();
+                }
+              });
+              list.appendChild(li);
+            });
+
+            node.querySelector('[data-act="add-item"]').addEventListener('click', function () {
+              s.items.push({ name: pair(), tag: pair(), price: null, featured: false, hidden: false });
+              setDirty(true);
+              renderSections('.sec[data-index="' + si + '"] .it:last-child [data-f="name.ar"]');
+            });
+
+            sectionsEl.appendChild(node);
+          });
+
+          if (focusSelector) {
+            var target = sectionsEl.querySelector(focusSelector);
+            if (target) { target.focus(); target.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          }
+        }
+
+        function renderAll() {
+          fillSite();
+          renderSections();
+        }
+
+        // ---------- Validation (mirrors the server) ----------
+        function validate() {
+          var firstBad = null;
+          function bad(selector) {
+            var input = sectionsEl.querySelector(selector);
+            if (input) {
+              input.setAttribute('aria-invalid', 'true');
+              if (!firstBad) firstBad = input;
+            }
+          }
+          menu.sections.forEach(function (s) {
+            var problem = false;
+            if (!s.title || !String(s.title.ar || '').trim()) { problem = true; }
+            s.items.forEach(function (it) {
+              if (!it.name || !String(it.name.ar || '').trim() || it.price === null || it.price === undefined) problem = true;
+            });
+            if (problem && !openSections.has(s)) openSections.add(s);
+          });
+          renderSections();
+          menu.sections.forEach(function (s, si) {
+            var sec = '.sec[data-index="' + si + '"] ';
+            if (!s.title || !String(s.title.ar || '').trim()) bad(sec + '[data-f="title.ar"]');
+            s.items.forEach(function (it, ii) {
+              var item = sec + '.it[data-index="' + ii + '"] ';
+              if (!it.name || !String(it.name.ar || '').trim()) bad(item + '[data-f="name.ar"]');
+              if (it.price === null || it.price === undefined) bad(item + '[data-f="price"]');
+            });
+          });
+          if (firstBad) {
+            firstBad.focus();
+            firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            return false;
+          }
+          return true;
+        }
+
+        // ---------- Actions ----------
+        document.querySelectorAll('[data-site]').forEach(function (input) {
+          input.addEventListener('input', function () {
+            set(menu.site, input.dataset.site, input.value);
+            setDirty(true);
+          });
+        });
+
+        $('add-section').addEventListener('click', function () {
+          var s = { id: newId(), title: pair(), items: [] };
+          menu.sections.push(s);
+          openSections.add(s);
+          setDirty(true);
+          renderSections('.sec:last-child [data-f="title.ar"]');
+        });
+
+        function save() {
+          if (saving || !dirty) return;
+          if (!validate()) {
+            statusEl.textContent = MESSAGES.invalid;
+            return;
+          }
+          saving = true;
+          saveBtn.disabled = true;
+          statusEl.textContent = 'جارٍ الحفظ…';
+          api('save', menu).then(function (res) {
+            saving = false;
+            // Keep which sections were open across the refresh from the server.
+            var openIds = menu.sections.filter(function (s) { return openSections.has(s); }).map(function (s) { return s.id; });
+            menu = res.menu;
+            menu.sections.forEach(function (s) { if (openIds.indexOf(s.id) !== -1) openSections.add(s); });
+            renderAll();
+            setDirty(false);
+            statusEl.textContent = 'تم الحفظ ✓ التغييرات ظاهرة الآن في القائمة';
+          }, function (err) {
+            saving = false;
+            saveBtn.disabled = false;
+            if (err.status === 401 || err.error === 'csrf') {
+              promptLogin('انتهت الجلسة. سجّل الدخول ثم اضغط حفظ مرة أخرى — تعديلاتك محفوظة في هذه الصفحة.');
+              return;
+            }
+            statusEl.textContent = message(err);
+          });
+        }
+        saveBtn.addEventListener('click', save);
+
+        function promptLogin(hint) {
+          var h = $('login-hint');
+          h.textContent = hint || '';
+          h.hidden = !hint;
+          show('login');
+          loginForm.password.focus();
+        }
+
+        loginForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var errEl = $('login-error');
+          errEl.hidden = true;
+          var btn = loginForm.querySelector('button');
+          btn.disabled = true;
+          api('login', { password: loginForm.password.value }).then(function (res) {
+            btn.disabled = false;
+            loginForm.reset();
+            csrf = res.csrf;
+            // If the session expired mid-edit, keep the local unsaved changes.
+            if (!(menu && dirty)) {
+              menu = res.menu;
+              renderAll();
+              setDirty(false);
+            }
+            show('editor');
+          }, function (err) {
+            btn.disabled = false;
+            errEl.textContent = message(err);
+            errEl.hidden = false;
+          });
+        });
+
+        $('password-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var form = e.target, msg = $('password-msg');
+          api('password', { current: form.current.value, next: form.next.value }).then(function () {
+            form.reset();
+            msg.className = 'ok field--full';
+            msg.textContent = 'تم تغيير كلمة المرور ✓';
+            msg.hidden = false;
+          }, function (err) {
+            msg.className = 'error field--full';
+            msg.textContent = err.status === 401 ? 'انتهت الجلسة. سجّل الدخول مرة أخرى.' : message(err);
+            msg.hidden = false;
+          });
+        });
+
+        $('logout').addEventListener('click', function () {
+          if (dirty && !confirm('لديك تغييرات غير محفوظة. الخروج بدون حفظ؟')) return;
+          api('logout', {}).catch(function () {}).then(function () {
+            dirty = false;
+            location.reload();
+          });
+        });
+
+        // ---------- Boot ----------
+        api('menu').then(function (res) {
+          csrf = res.csrf;
+          menu = res.menu;
+          renderAll();
+          setDirty(false);
+          show('editor');
+        }, function (err) {
+          if (err.status === 401) promptLogin();
+          else { show('login'); var e = $('login-error'); e.textContent = message(err); e.hidden = false; }
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body {
+    padding: 0 1rem calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .top {
+    max-width: 44rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 1rem;
+  }
+  .top img { width: 64px; height: auto; display: block; }
+  .top h1 { font-size: 1.15rem; margin: 0; flex: 1; }
+  .top__view {
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    white-space: nowrap;
+  }
+
+  .loading { text-align: center; color: var(--muted); margin-top: 3rem; }
+
+  .editor, .login { max-width: 44rem; margin: 0 auto; }
+  .login { max-width: 24rem; margin-top: 2rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    margin-bottom: 1rem;
+  }
+  .card h2 { font-size: 1.05rem; margin: 0 0 0.9rem; }
+  .sections-head { margin: 1.75rem 0 0.75rem; }
+  .sections-head h2 { font-size: 1.05rem; margin: 0; }
+  .hint { color: var(--muted); font-size: 0.875rem; margin: 0.25rem 0 0.75rem; }
+  .login .hint { color: var(--accent-ink); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+  }
+  .field--full { grid-column: 1 / -1; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .field > span { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+  input:not([type='checkbox']) {
+    font: inherit;
+    font-size: 1rem; /* ≥16px stops iOS zooming on focus */
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.65rem 0.8rem;
+    width: 100%;
+    min-width: 0;
+  }
+  input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
+  input[aria-invalid='true'] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+  .login input { margin-bottom: 0.25rem; }
+
+  .btn {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.7rem 1.1rem;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn--primary { background: var(--gold); border-color: var(--gold); color: #1a1610; }
+  .btn--ghost { background: transparent; }
+  .btn--dashed { border-style: dashed; border-width: 2px; color: var(--accent-ink); background: transparent; }
+  .btn--block { width: 100%; }
+  .login .btn { margin-top: 0.75rem; }
+
+  .error, .ok { margin: 0.5rem 0 0; font-size: 0.9rem; font-weight: 500; }
+  .error { color: var(--danger); }
+  .ok { color: var(--accent-ink); }
+
+  /* Section cards */
+  .sec { padding: 0; overflow: hidden; }
+  .sec__head { display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.5rem 0.35rem 0.35rem; }
+  .sec__toggle {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0.5rem 0.6rem;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .sec__title { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sec__count { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+  .chev { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+  .sec__toggle[aria-expanded='true'] .chev { transform: rotate(180deg); }
+  .sec__body { padding: 0.25rem 1.1rem 1.1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+
+  .tools { display: flex; gap: 0.15rem; flex: none; }
+  .icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .icon:hover { background: var(--bg); border-color: var(--line); color: var(--ink); }
+  .icon svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon--danger:hover { color: var(--danger); }
+
+  /* Items */
+  .items { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .it {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0.85rem;
+    background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+  }
+  .it.is-hidden { opacity: 0.6; border-style: dashed; }
+  .it__main {
+    display: grid;
+    grid-template-columns: 1fr 8.5rem;
+    gap: 0.6rem;
+  }
+  .it__en { grid-column: 1 / -1; }
+  .it__price input { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .it__more { margin-top: 0.6rem; }
+  .it__more summary { cursor: pointer; font-size: 0.85rem; color: var(--accent-ink); padding-block: 0.4rem; }
+  .it__more .grid { margin-top: 0.5rem; }
+  .it__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.6rem; }
+  .it__foot .tools { margin-inline-start: auto; }
+  .check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; min-height: 40px; cursor: pointer; }
+  .check input { width: 1.2rem; height: 1.2rem; }
+
+  .account { margin-top: 2rem; }
+
+  /* Save bar */
+  .savebar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  .savebar__status { flex: 1; margin: 0; font-size: 0.875rem; color: var(--muted); }
+  .savebar.is-dirty .savebar__status { color: var(--accent-ink); font-weight: 600; }
+  .savebar.is-dirty .savebar__status::before { content: '● '; }
+  @media (min-width: 46rem) {
+    .savebar { padding-inline: calc((100vw - 44rem) / 2); }
+  }
+</style>
